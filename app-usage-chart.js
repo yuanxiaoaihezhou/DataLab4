@@ -51,9 +51,9 @@ d3.csv('app_usage_data.csv').then(function(data) {
 
 function createRadialChart(container, appName, appData) {
     const width = 600;
-    const height = 600;
-    const margin = 60;
-    const radius = Math.min(width, height) / 2 - margin;
+    const height = 650;
+    const margin = 80;
+    const radius = Math.min(width, height - 100) / 2 - margin;
     
     // 创建图表容器
     const chartDiv = container.append('div').attr('class', 'chart');
@@ -66,11 +66,11 @@ function createRadialChart(container, appName, appData) {
     const g = svg.append('g')
         .attr('transform', `translate(${width/2},${height/2})`);
     
-    // 获取所有日期和颜色比例尺
+    // 获取所有日期和颜色比例尺 - 使用更有对比度的颜色
     const dates = Array.from(new Set(appData.map(d => d.date))).sort();
     const colorScale = d3.scaleOrdinal()
         .domain(dates)
-        .range(d3.schemeCategory10);
+        .range(['#e41a1c', '#377eb8', '#4daf4a', '#984ea3', '#ff7f00', '#ffff33', '#a65628', '#f781bf', '#999999']);
     
     // 计算最大使用时长用于径向比例尺
     let maxDuration = 0;
@@ -213,24 +213,29 @@ function addAnnotations(chartDiv, appName, appData, radiusScale, angleScale) {
     
     if (appName === '微信') {
         annotations.push({
-            text: '午后微信使用高峰（下午3-4点）',
-            left: '320px',
-            top: '280px'
+            text: '午后微信使用高峰',
+            left: '50%',
+            top: '15px',
+            transform: 'translateX(-50%)'
         });
     } else if (appName === '哔哩哔哩') {
         annotations.push({
-            text: '傍晚 Bilibili 使用高峰（下午5-6点）',
-            left: '320px',
-            top: '250px'
+            text: '傍晚 Bilibili 使用高峰',
+            left: '50%',
+            top: '15px',
+            transform: 'translateX(-50%)'
         });
     }
     
     annotations.forEach(ann => {
-        chartDiv.append('div')
+        const annotationDiv = chartDiv.append('div')
             .attr('class', 'annotation')
             .style('left', ann.left)
             .style('top', ann.top)
             .text(ann.text);
+        if (ann.transform) {
+            annotationDiv.style('transform', ann.transform);
+        }
     });
 }
 
