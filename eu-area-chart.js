@@ -18,9 +18,9 @@ const euAreaData = [
 function createEUChart() {
     const container = d3.select('#eu-chart');
     
-    const margin = { top: 60, right: 80, bottom: 80, left: 80 };
+    const margin = { top: 80, right: 100, bottom: 100, left: 100 };
     const width = 1200 - margin.left - margin.right;
-    const height = 600 - margin.top - margin.bottom;
+    const height = 650 - margin.top - margin.bottom;
     
     const svg = container.append('svg')
         .attr('width', width + margin.left + margin.right)
@@ -94,10 +94,10 @@ function createEUChart() {
         .attr('stroke', '#e0e0e0')
         .attr('stroke-dasharray', '2,2');
     
-    // 颜色映射
+    // 颜色映射 - 使用更鲜明的颜色对比
     const colorScale = d => {
-        if (d.type === 'expansion') return '#27ae60'; // 绿色表示扩张
-        return '#e74c3c'; // 红色表示收缩
+        if (d.type === 'expansion') return '#2ecc71'; // 更亮的绿色表示扩张
+        return '#e74c3c'; // 鲜艳的红色表示收缩
     };
     
     // 绘制连接线
@@ -117,7 +117,7 @@ function createEUChart() {
     const tooltip = d3.select('#tooltip');
     
     // 绘制条形图
-    const barWidth = 15;
+    const barWidth = 18;
     g.selectAll('.bar')
         .data(euAreaData)
         .enter()
@@ -126,11 +126,12 @@ function createEUChart() {
         .attr('x', d => xScale(d.year) - barWidth / 2)
         .attr('y', d => yScale(d.area))
         .attr('width', barWidth)
-        .attr('height', d => height - yScale(d.area))
+        .attr('height', d => Math.max(0, height - yScale(d.area) - 2))
         .attr('fill', d => colorScale(d))
-        .attr('opacity', 0.8)
+        .attr('opacity', 0.85)
+        .attr('rx', 2)
         .on('mouseover', function(event, d) {
-            d3.select(this).attr('opacity', 1);
+            d3.select(this).attr('opacity', 1).attr('stroke', '#333').attr('stroke-width', 2);
             tooltip.style('display', 'block')
                 .html(`
                     <div class="tooltip-row"><strong>${d.event}</strong></div>
@@ -146,7 +147,7 @@ function createEUChart() {
                 .style('top', (event.pageY - 10) + 'px');
         })
         .on('mouseout', function() {
-            d3.select(this).attr('opacity', 0.8);
+            d3.select(this).attr('opacity', 0.85).attr('stroke', 'none');
             tooltip.style('display', 'none');
         });
     
@@ -178,46 +179,66 @@ function createEUChart() {
         // 标注线
         g.append('line')
             .attr('x1', x)
-            .attr('y1', y - 10)
+            .attr('y1', y - 15)
             .attr('x2', x)
-            .attr('y2', y - 50)
-            .attr('stroke', '#666')
+            .attr('y2', y - 60)
+            .attr('stroke', '#555')
+            .attr('stroke-width', 1.5)
+            .attr('stroke-dasharray', '4,4');
+        
+        // 标注文字背景
+        const textBg = g.append('rect')
+            .attr('x', x)
+            .attr('y', y - 78)
+            .attr('fill', 'rgba(255, 255, 255, 0.9)')
+            .attr('stroke', '#ccc')
             .attr('stroke-width', 1)
-            .attr('stroke-dasharray', '3,3');
+            .attr('rx', 3);
         
         // 标注文字
-        g.append('text')
+        const label = g.append('text')
             .attr('class', 'event-label')
             .attr('x', x)
-            .attr('y', y - 55)
+            .attr('y', y - 65)
             .attr('text-anchor', 'middle')
             .attr('font-weight', 'bold')
             .text(d.event);
+        
+        // 调整背景大小以适应文字
+        const bbox = label.node().getBBox();
+        textBg.attr('x', bbox.x - 4)
+              .attr('y', bbox.y - 2)
+              .attr('width', bbox.width + 8)
+              .attr('height', bbox.height + 4);
     });
     
     // 添加图例
     const legendData = [
-        { label: '扩张', color: '#27ae60' },
+        { label: '扩张', color: '#2ecc71' },
         { label: '收缩', color: '#e74c3c' }
     ];
     
     const legend = svg.append('g')
-        .attr('transform', `translate(${width - 100}, 60)`);
+        .attr('transform', `translate(${width - 80}, 70)`);
     
     legendData.forEach((item, i) => {
         const legendRow = legend.append('g')
-            .attr('transform', `translate(0, ${i * 25})`);
+            .attr('transform', `translate(0, ${i * 30})`);
         
         legendRow.append('rect')
-            .attr('width', 18)
-            .attr('height', 18)
-            .attr('fill', item.color);
+            .attr('width', 22)
+            .attr('height', 22)
+            .attr('fill', item.color)
+            .attr('rx', 3)
+            .attr('stroke', '#999')
+            .attr('stroke-width', 1);
         
         legendRow.append('text')
-            .attr('x', 25)
-            .attr('y', 14)
-            .attr('font-size', '12px')
+            .attr('x', 30)
+            .attr('y', 16)
+            .attr('font-size', '14px')
             .attr('fill', '#333')
+            .attr('font-weight', '500')
             .text(item.label);
     });
     
