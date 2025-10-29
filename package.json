@@ -1,0 +1,16 @@
+{
+  "name": "datalab4",
+  "version": "1.0.0",
+  "description": "DataLab4 - D3.js Visualization Project with APP Usage Charts and EU Area Evolution",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "echo \"No tests specified\""
+  },
+  "keywords": ["d3", "visualization", "data-visualization", "charts"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "d3": "^7.9.0"
+  }
+}
